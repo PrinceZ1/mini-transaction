@@ -5,6 +5,8 @@ import com.princez1.mini_transaction.dto.CreateTransactionResponse;
 import com.princez1.mini_transaction.dto.GetUserTransactionsRequest;
 import com.princez1.mini_transaction.dto.GetUserTransactionsResponse;
 import com.princez1.mini_transaction.service.TransactionService;
+import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,32 +16,17 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-
-
-import io.micrometer.core.annotation.Timed;
-import io.micrometer.core.instrument.Counter;
-import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.validation.Valid;
 
 @RestController
-@Timed(histogram = true)
 @RequestMapping("/transactions")
+@RequiredArgsConstructor
 public class TransactionController {
-    private final Counter myCounter;
+
     private final TransactionService transactionService;
-
-    public TransactionController(MeterRegistry registry, TransactionService transactionService) {
-        this.myCounter = Counter.builder("my_custom_counter")
-                .description("A custom counter metric")
-                .register(registry);
-        this.transactionService = transactionService;
-
-    }
 
     @GetMapping("/{userId}")
     public ResponseEntity<GetUserTransactionsResponse> getUserTransactions(@PathVariable Integer userId) {
-
-        myCounter.increment();
 
         final GetUserTransactionsResponse response = transactionService
                 .getUserTransactions(GetUserTransactionsRequest.builder().userId(userId).build());
